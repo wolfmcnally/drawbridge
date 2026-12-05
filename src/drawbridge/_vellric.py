@@ -155,7 +155,7 @@ def _stop(process: subprocess.Popen) -> None:
             process.wait()
 
 
-def _run(argv: list[str], work: Path, timeout: float) -> tuple[int, str]:
+def _run(argv: list[str], work: Path, timeout: float, *, pass_fds: tuple[int, ...] = ()) -> tuple[int, str]:
     started = time.monotonic()
     try:
         process = subprocess.Popen(
@@ -166,6 +166,7 @@ def _run(argv: list[str], work: Path, timeout: float) -> tuple[int, str]:
             env=_environment(argv[0], work),
             cwd=work,
             close_fds=True,
+            pass_fds=pass_fds,
             start_new_session=True,
         )
     except OSError as exc:
@@ -287,6 +288,128 @@ def _failure(status: dict, returncode: int) -> None:
 
 
 @dataclass(frozen=True)
+class PdfVisionGrant:
+    """Caller-owned broker for one selected document conversion. No ambient channel discovery."""
+
+    region: str
+    model: str
+    pages: tuple[int, ...]
+    command: tuple[str, ...]
+    pass_fds: tuple[int, int]
+
+    def check(self, count: int) -> None:
+        from conric import load
+
+        from .configuration import current_configuration
+
+        cfg = current_configuration()
+        if cfg.no_ai or cfg.local_only or not cfg.profile.allow_brokered or not cfg.files:
+            raise ConversionOperationalError("PDF model conversion was not admitted")
+        if (
+            not self.pages
+            or any(type(n) is not int or not 1 <= n <= count for n in self.pages)
+            or tuple(sorted(set(self.pages))) != self.pages
+        ):
+            raise ConversionOperationalError(
+                "PDF transcription pages are outside the document or repeated"
+            )
+        if (
+            len(self.pass_fds) != 2
+            or len(set(self.pass_fds)) != 2
+            or any(type(fd) is not int or fd < 3 for fd in self.pass_fds)
+            or not self.command
+            or not Path(self.command[0]).is_absolute()
+        ):
+            raise ConversionOperationalError("Invalid PDF model broker channel")
+        leaf = load(cfg.files, root=cfg.root).data.get("vellric")
+        vision = leaf.get("vision") if isinstance(leaf, dict) else None
+        expected = {
+            "provider": "bedrock",
+            "transport": "command",
+            "region": self.region,
+            "model": self.model,
+            "command": {"argv": list(self.command), "pass_fds": list(self.pass_fds)},
+        }
+        if (
+            not isinstance(vision, dict)
+            or leaf.get("allow_brokered") is not True
+            or leaf.get("local_only", False) is not False
+            or any(vision.get(k) != v for k, v in expected.items())
+            or vision.get("fallback_model")
+            or vision.get("base_url")
+            or vision.get("command_env")
+            or vision.get("api_key")
+            or vision.get("cross_check", "on") != "on"
+        ):
+            raise ConversionOperationalError(
+                "Configured PDF model route differs from the caller's grant"
+            )
+        try:
+            for fd in self.pass_fds:
+                os.fstat(fd)
+        except OSError as exc:
+            raise ConversionOperationalError("PDF model broker channel is closed") from exc
+
+    def readings(self, bundle: Bundle) -> tuple[tuple[str, ...], list[dict]]:
+        """Verify accepted page files before replacing any independent reading in the mirror."""
+        info = bundle.manifest.get("vision")
+        if (
+            not isinstance(info, dict)
+            or info.get("pages") != list(self.pages)
+            or info.get("model") != self.model
+            or info.get("region") != self.region
+            or info.get("provider") != "bedrock"
+            or info.get("transport") != "command"
+            or not isinstance(info.get("prompt_sha256"), str)
+            or not re.fullmatch(r"[0-9a-f]{64}", info["prompt_sha256"])
+        ):
+            raise ConversionOperationalError("PDF transcription selection or provenance mismatch")
+        texts = list(bundle.texts)
+        facts = []
+        rejected = []
+        for page in bundle.manifest["pages"]:
+            number = page["number"]
+            record, artifact = page.get("vision"), page["files"].get("vision")
+            if number not in self.pages:
+                if record is not None or artifact is not None:
+                    raise ConversionOperationalError(
+                        "Unexpected transcription for an unselected page"
+                    )
+                continue
+            if (
+                not isinstance(record, dict)
+                or record.get("provider") != "bedrock"
+                or record.get("prompt_sha256") != info["prompt_sha256"]
+            ):
+                raise ConversionOperationalError("Invalid PDF transcription provenance")
+            if record.get("rejected") is True and artifact is None:
+                outcome = "rejected"
+                rejected.append(number)
+            elif (
+                not record.get("rejected")
+                and record.get("model") == self.model
+                and artifact == f"pages/{number:06d}/vision.md"
+            ):
+                outcome = "accepted"
+                texts[number - 1] = bundle.text(page, "vision")
+            else:
+                raise ConversionOperationalError("Invalid page-scoped PDF transcription artifact")
+            facts.append(
+                {
+                    "page": number,
+                    "anchor": page["anchor"],
+                    "outcome": outcome,
+                    "provider": "bedrock",
+                    "model": self.model,
+                    "prompt_sha256": info["prompt_sha256"],
+                }
+            )
+        if rejected != info.get("rejected_pages"):
+            raise ConversionOperationalError("Inconsistent rejected PDF transcription pages")
+        return tuple(texts), facts
+
+
+@dataclass(frozen=True)
 class Bundle:
     root: Path
     manifest: dict
@@ -306,6 +429,7 @@ class Bundle:
 def validate_bundle(
     root: Path, manifest: dict, *, job: str, source_hash: str, source_size: int,
     max_pages: int = DEFAULT_MAX_PAGES, max_output_bytes: int = DEFAULT_MAX_OUTPUT_BYTES,
+    vision: PdfVisionGrant | None = None,
 ) -> Bundle:
     """Independently validate custody before using a CLI artifact; no engine import."""
     try:
@@ -467,6 +591,9 @@ def validate_bundle(
         if inspection.get("has_text_layer") is not has_native_text:
             raise ValueError("native inspection contradicts page text")
         selected = {p["number"] for p in pages if p["method"] == "ocr"}
+        if vision is not None:
+            selected.update(p["number"] for p in pages if p["number"] in vision.pages
+                            and "vision" in p["files"])
         outstanding = set(manifest["outstanding_candidates"])
         expected_recognition = (
             "unrecognized-candidates"
@@ -569,12 +696,23 @@ def document_job(
     *options: str,
     timeout: float | None = None,
     expected_sha256: str | None = None,
+    vision: PdfVisionGrant | None = None,
 ) -> Iterator[Bundle]:
     source = Path(source)
     timeout = timeout if timeout is not None else configured_number("TIMEOUT_SECONDS", 3600)
     if not math.isfinite(timeout) or timeout <= 0:
         raise ValueError("document timeout must be finite and positive")
     options = configured_options(options, command=command)
+    if command == "convert" and vision is None and "--config" in options and "--vision-provider" not in options:
+        from conric import load
+        from .configuration import current_configuration
+
+        cfg = current_configuration()
+        leaf = load(cfg.files, root=cfg.root).data.get("vellric")
+        route = leaf.get("vision") if isinstance(leaf, dict) else None
+        if isinstance(route, dict) and route.get("provider") == "bedrock" and route.get("transport") == "command":
+            # A native pass may share configuration with the selected pass. It owns no broker.
+            options += ("--vision-provider", "none")
     source_hash = expected_sha256 or sha256_file(source)
     from .pdf_tools import PdfOpenOperationalError
 
@@ -611,7 +749,13 @@ def document_job(
             str(timeout),
             *map(str, options),
         ]
-        rc, out = _run(argv, work, timeout + 10)
+        if vision is not None:
+            if command != "convert" or expected_sha256 is None:
+                raise ConversionOperationalError("PDF model channel requires a conversion job")
+            argv.extend(["--vision-pages", ",".join(map(str, vision.pages)), "--no-vision-probe"])
+            rc, out = _run(argv, work, timeout + 10, pass_fds=vision.pass_fds)
+        else:
+            rc, out = _run(argv, work, timeout + 10)
         try:
             status = _json(out)
         except (ValueError, TypeError):
@@ -672,6 +816,7 @@ def document_job(
             source_size=source_size,
             max_pages=max_pages,
             max_output_bytes=max_output,
+            vision=vision,
         )
         if status.get("page_count") != bundle.manifest["page_count"]:
             raise ConversionOperationalError("Vellric terminal/manifest count mismatch")

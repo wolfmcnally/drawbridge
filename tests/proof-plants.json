@@ -682,5 +682,15 @@
       "replace": "  python_toolchain_exclude_runtime_state_from_sync || return $?\n",
       "with": ""
     }
+  },
+  "pytest:tests/test_vellric.py::test_pdf_broker_reads_only_selected_page_and_preserves_its_citation": {
+    "command": "./bin/test tests/test_vellric.py::test_pdf_broker_reads_only_selected_page_and_preserves_its_citation -q -n0",
+    "defect": "Use ordinary native text for an accepted transcription.",
+    "expect": "selected transcription missing from mirror",
+    "plant": {
+      "path": "src/drawbridge/_vellric.py",
+      "replace": "texts[number - 1] = bundle.text(page, \"vision\")",
+      "with": "texts[number - 1] = bundle.text(page)"
+    }
   }
 }

@@ -6,6 +6,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Iterable
 
+from ._vellric import PdfVisionGrant
 from .errors import ConversionOperationalError, InherentlyUnprocessableError
 from .identify import IdentifyResult, identify
 from .mirror import Mirror, build_header, page_body, title_from_name
@@ -29,6 +30,7 @@ class ConversionOptions:
     verify: tuple[str, ...] = ()
     extensions: dict[str, Any] | None = None
     include_notes: bool | None = None
+    pdf_vision: PdfVisionGrant | None = None
 
     def with_verify(self, flags: Iterable[str]) -> "ConversionOptions":
         return replace(self, verify=(*self.verify, *flags))
@@ -80,7 +82,10 @@ def convert_pdf(
     searchable: Path | None = None
     processor = ident.inspection.processor
     anchors = ident.inspection.page_anchors
-    if selected:
+    if options.pdf_vision is not None:
+        if not isinstance(ocr, CliOcrBackend):
+            raise ConversionOperationalError("Brokered PDF transcription requires the CLI backend")
+    if selected or options.pdf_vision is not None:
         from .configuration import ConfigurationError, current_configuration
 
         if current_configuration().files and ocr is not None and not isinstance(ocr, CliOcrBackend):
@@ -97,6 +102,7 @@ def convert_pdf(
                     raster_threshold=options.raster_threshold,
                     expected_sha256=ident.inspection.source_sha256,
                     original_pages=pages,
+                    **({"vision": options.pdf_vision} if options.pdf_vision is not None else {}),
                 )
             else:
                 result: OcrResult = ocr.extract(pdf_path, selected, pages)
@@ -112,7 +118,7 @@ def convert_pdf(
         recovered = tuple(result.recovered)
         searchable = result.searchable_pdf
         processor = result.processor or processor
-        method = METHOD_OCR
+        method = METHOD_OCR if selected else METHOD_NATIVE
     else:
         from .configuration import current_configuration
 

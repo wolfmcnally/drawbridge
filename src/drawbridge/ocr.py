@@ -186,13 +186,18 @@ class CliOcrBackend:
         expected_sha256: str | None = None,
         original_pages: Sequence[str] | None = None,
         require_complete_recognition: bool = True,
+        vision=None,
     ):
         from ._vellric import document_job
         from .pdf_tools import inspection_from_bundle
 
+        if vision is not None:
+            if original_pages is None or expected_sha256 is None:
+                raise ConversionOperationalError("PDF transcription requires an inspected source")
+            vision.check(len(original_pages))
         options = [
             "--ocr",
-            "auto",
+            "never" if vision is not None and not selected else "auto",
             "--structure",
             "native",
             "--jobs",
@@ -231,7 +236,7 @@ class CliOcrBackend:
                 self.ocrmypdf_timeout
                 + 4 * self.tesseract_timeout * max(1, page_budget) / self.ocr_jobs,
             )
-        if selected is not None:
+        if selected is not None and (selected or vision is None):
             options += ["--ocr-pages", ",".join(map(str, sorted(set(selected))))]
         if self.searchable_pdf is not None:
             options += ["--searchable-pdf"]
@@ -242,6 +247,7 @@ class CliOcrBackend:
                 *options,
                 expected_sha256=expected_sha256,
                 timeout=deadline,
+                **({"vision": vision} if vision is not None else {}),
             ) as bundle:
                 m = bundle.manifest
                 if require_complete_recognition and m["outstanding_candidates"]:
@@ -302,9 +308,12 @@ class CliOcrBackend:
                     "behavior": m["behavior"],
                     "processing_fingerprint": m["provenance"]["processing_fingerprint"],
                 }
+                texts = bundle.texts
+                if vision is not None:
+                    texts, facts["transcription"] = vision.readings(bundle)
                 return (
                     inspection,
-                    OcrResult(bundle.texts, recovered, searchable, facts, tuple(p["anchor"] for p in m["pages"])),
+                    OcrResult(texts, recovered, searchable, facts, tuple(p["anchor"] for p in m["pages"])),
                     facts,
                 )
 

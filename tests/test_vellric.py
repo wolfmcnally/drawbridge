@@ -649,3 +649,116 @@ def test_explicit_vellric_lookup_and_scratch_ignore_ambient_defaults(tmp_path, m
         assert _vellric.executable() == str(exe.resolve())
         with temporary_directory("test-") as directory:
             assert os.path.dirname(directory) == str(scratch)
+
+
+def test_pdf_broker_reads_only_selected_page_and_preserves_its_citation(tmp_path, native_pdf):
+    from dataclasses import replace
+
+    from drawbridge.configuration import configuration_context, load_configuration
+    from drawbridge.convert import ConversionOptions, PdfVisionGrant
+    from drawbridge.documents import convert_file
+    from drawbridge.ocr import CliOcrBackend
+
+    source = native_pdf(["Ordinary first page", "Synthetic second page"])
+    # Ordinary pipes stand in for the caller's model channel. The helper must actually
+    # receive an image on the selected route and return distinct text through that job.
+    read_end, write_end = os.pipe()
+    response_read, response_write = os.pipe()
+    os.set_blocking(read_end, False)
+    unrelated = os.open(tmp_path / "unrelated", os.O_CREAT | os.O_RDWR, 0o600)
+    os.set_inheritable(unrelated, True)
+    command = (
+        sys.executable,
+        "-I",
+        "-c",
+        """
+import json, os, sys
+request = json.load(sys.stdin)
+assert request["model"] == "amazon.nova-lite-v1:0" and request["region"] == "us-east-1"
+assert any("image" in block for block in request["body"]["messages"][0]["content"])
+try:
+    inherited = os.fstat(int(sys.argv[3])).st_ino
+except OSError:
+    inherited = None
+assert inherited != int(sys.argv[4]), "unrelated descriptor inherited"
+os.write(int(sys.argv[1]), b"p")
+print(os.read(int(sys.argv[2]), 8192).decode())
+""",
+        str(write_end),
+        str(response_read),
+        str(unrelated),
+        str(os.fstat(unrelated).st_ino),
+    )
+    grant = PdfVisionGrant(
+        "us-east-1", "amazon.nova-lite-v1:0", (2,), command, (write_end, response_read)
+    )
+    path = tmp_path / "config.yaml"
+    path.write_text(
+        json.dumps(
+            {
+                "drawbridge": {"allow_brokered": True},
+                "vellric": {
+                    "allow_brokered": True,
+                    "vision": {
+                        "provider": "bedrock",
+                        "model": grant.model,
+                        "region": grant.region,
+                        "transport": "command",
+                        "pages": "2",
+                        "probe": False,
+                        "command": {"argv": list(command), "pass_fds": list(grant.pass_fds)},
+                    },
+                },
+            }
+        )
+    )
+    cfg = load_configuration([path], root=tmp_path)
+    opts = ConversionOptions(pdf_vision=grant)
+    backend = CliOcrBackend(preflight=False)
+    try:
+        with configuration_context(replace(cfg, no_ai=True)):
+            with pytest.raises(ConversionOperationalError, match="not admitted"):
+                convert_file(source, options=opts, ocr=backend, stages=False)
+        for accepted in (True, False):
+            response = {"schema": "bedrock-converse-response/1"}
+            if accepted:
+                response.update(
+                    status="ok",
+                    body={
+                        "stopReason": "end_turn",
+                        "output": {
+                            "message": {
+                                "role": "assistant",
+                                "content": [
+                                    {"text": "Synthetic second page with TRANSCRIBEDMARK."}
+                                ],
+                            }
+                        },
+                    },
+                )
+            else:
+                response.update(status="error", category="refused")
+            os.write(response_write, json.dumps(response).encode())
+            with configuration_context(cfg):
+                result = convert_file(source, options=opts, ocr=backend, stages=False)
+            assert os.read(read_end, 1) == b"p"
+            body = result.mirror.body
+            assert ("TRANSCRIBEDMARK" in body) == accepted, (
+                "selected transcription missing from mirror"
+            )
+            assert "Ordinary first page" in body
+            (page,) = result.mirror.header["pdf_processor"]["transcription"]
+            assert page["outcome"] == ("accepted" if accepted else "rejected")
+            assert (
+                page["anchor"]
+                == f"vellric-pdf-{hashlib.sha256(source.read_bytes()).hexdigest()}-page-000002"
+            )
+            assert page["anchor"] in body
+        with configuration_context(cfg):
+            result = convert_file(source, options=ConversionOptions(), ocr=backend, stages=False)
+        assert "TRANSCRIBEDMARK" not in result.mirror.body
+        with pytest.raises(BlockingIOError):
+            os.read(read_end, 1)
+    finally:
+        for fd in (read_end, write_end, response_read, response_write, unrelated):
+            os.close(fd)
