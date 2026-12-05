@@ -95,9 +95,7 @@ with pathlib.Path(os.environ["SLEEP_LOG"]).open("a") as stream:
 """,
     )
     target = tmp_path / "asset"
-    script = step_script("Fetch the exact Vellric 0.2.4 release").split("\nfetch_exact_asset ", 1)[
-        0
-    ]
+    script = step_script("Fetch the pinned Vellric release").split("\nfetch_exact_asset ", 1)[0]
     script += (
         "\nfetch_exact_asset https://fixture.invalid/asset "
         '"$ASSET_TARGET" "$ASSET_SHA" "$ASSET_BYTES"\n'

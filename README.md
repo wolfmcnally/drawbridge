@@ -1,6 +1,6 @@
 # Drawbridge
 
-Any file in, one Markdown mirror out. A mirror is a plain-text twin of a document: a YAML provenance header that names the exact bytes it was made from, then the document's text in sections that match the original's own units (pages, sheets, a message). Local fidelity conversion preserves the input and ends in an inspectable mirror, typed failure or truthful deferred stub. Optional audio/model stages require explicit profiles or composed configuration and report their egress. The release candidate is **0.3.1**, under **MIT**.
+Any file in, one Markdown mirror out. A mirror is a plain-text twin of a document: a YAML provenance header that names the exact bytes it was made from, then the document's text in sections that match the original's own units (pages, sheets, a message). Local fidelity conversion preserves the input and ends in an inspectable mirror, typed failure or truthful deferred stub. Optional audio/model stages require explicit profiles or composed configuration and report their egress. The release candidate is **0.4.0**, under **MIT**.
 
 | Input | How | Sections |
 |---|---|---|
@@ -31,13 +31,13 @@ With Python 3.12+, uv, Git and network access to the pinned public Conric source
 
 ```bash
 uv venv --python 3.12 .venv
-uv pip install --python .venv/bin/python ./drawbridge-0.3.1-py3-none-any.whl
+uv pip install --python .venv/bin/python ./drawbridge-0.4.0-py3-none-any.whl
 .venv/bin/drawbridge --version
 printf 'Plain local evidence.\n' > example.txt
 .venv/bin/drawbridge convert example.txt --no-profile --stdout
 ```
 
-PDF conversion requires independently installed Vellric; configure DRAWBRIDGE_VELLRIC to its trusted executable. This candidate targets the public regular [Vellric v0.2.4 release](https://github.com/wolfmcnally/vellric/releases/tag/v0.2.4) at commit `8b410165a52b246e72dc2ac326ce9e289c80aa43`, with exact artifact hashes recorded in the installation guide and CI. Cloud-vision human acceptance and Windows desktop acceptance remain open upstream. Drawbridge runtime contains no PyMuPDF or Vellric import/dependency. Pillow handles images; image OCR needs Tesseract. No sibling checkout is required.
+PDF conversion requires independently installed Vellric; configure DRAWBRIDGE_VELLRIC to its trusted executable. This candidate targets the public regular [Vellric v0.2.6 release](https://github.com/wolfmcnally/vellric/releases/tag/v0.2.6) at commit `1d35a72e28433bb5663ad3aa86be10d46a842359`, with exact artifact hashes recorded in CI. Drawbridge's offline broker tests exercise the subprocess contract. Drawbridge runtime contains no PyMuPDF or Vellric import/dependency. Pillow handles images; image OCR needs Tesseract. No sibling checkout is required.
 
 The publication target for this candidate is GitHub Releases, not a package index: its runtime metadata pins Conric by an exact Git URL. A registry Conric release and dependency migration would be needed before a PyPI upload.
 
@@ -136,7 +136,7 @@ Optional Quillric is installed from its published `v0.1.0` GitHub release tag, r
 ```bash
 uv venv --python 3.12 .venv-audio
 uv pip install --python .venv-audio/bin/python 'quillric @ git+https://github.com/wolfmcnally/quillric.git@v0.1.0'
-uv pip install --python .venv-audio/bin/python './drawbridge-0.3.1-py3-none-any.whl[audio]'
+uv pip install --python .venv-audio/bin/python './drawbridge-0.4.0-py3-none-any.whl[audio]'
 .venv-audio/bin/drawbridge --version
 ```
 
@@ -233,7 +233,7 @@ Vellric supervises its worker and recognizers, but this process boundary is not 
 
 ### Prepared local release build
 
-Drawbridge 0.3.1 fixes CSV conversion when libmagic reports `application/csv`, preserving the original bytes and existing `text/csv` behavior. It retains the ordinary native PowerPoint ingestion and physical PDF page-citation maps introduced in 0.3.0. Build with `SOURCE_DATE_EPOCH=1609459200 uv build . --python 3.12 --build-constraints build-constraints.txt`. Its source includes uv.lock, exact build constraints and NOTICE, including separate public fixture grants. As of 2026-10-29, CI selects the public Vellric 0.2.4 wheel and matching source archive by exact hashes. See [physical PDF page citations](docs/PAGE-CITATIONS.md) for the new schema, mapping and rendering limits. Publication and artifact identity are verified separately at the established GitHub Releases destination. Live consumer upgrades remain separately authorized.
+Drawbridge 0.4.0 supports explicitly authorized transcription of selected PDF pages through a caller-supplied broker. Accepted text keeps its physical page citation. It retains the ordinary native PowerPoint ingestion and physical PDF page-citation maps introduced in 0.3.0. Build with `SOURCE_DATE_EPOCH=1609459200 uv build . --python 3.12 --build-constraints build-constraints.txt`. Its source includes uv.lock, exact build constraints and NOTICE, including separate public fixture grants. CI selects the public Vellric 0.2.6 wheel and matching source archive by exact hashes. See [physical PDF page citations](docs/PAGE-CITATIONS.md) for the new schema, mapping and rendering limits. Publication and artifact identity are verified separately at the established GitHub Releases destination. Live consumer upgrades remain separately authorized.
 
 Optional audio installation uses the published Quillric `v0.1.0` release tag shown above. The core quickstart and PDF boundary do not require it. See [the installation guide](docs/INSTALLATION.md).
 
