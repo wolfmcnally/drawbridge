@@ -32,11 +32,12 @@ jobs:
     timeout-minutes: 40
     env:
       # The historical release replay uses its original independent engine.
-      VELLRIC_VERSION: ${{ inputs.release_qualification && '0.2.4' || '0.2.6' }}
-      VELLRIC_WHEEL_SHA: ${{ inputs.release_qualification && '0799e067048b5ca34e5e68b088f976e3e2cc08bf84d1c9458d423f9a51d8cfc0' || 'b2f6472379694a8f5fae981b2480de8f97df72a84a3ad45eb47a98cdd5860440' }}
-      VELLRIC_WHEEL_BYTES: ${{ inputs.release_qualification && '468498' || '483943' }}
-      VELLRIC_SOURCE_SHA: ${{ inputs.release_qualification && 'd10f806079f04e4a984781036f3f36c99a962409d96188af342d3ab1cdaa6f63' || '4fd94ab6bbcd934f535a0e00a2c2f9b7604bfc63ca4ab5541fec46d0e3074363' }}
-      VELLRIC_SOURCE_BYTES: ${{ inputs.release_qualification && '2333950' || '2425448' }}
+      VELLRIC_CONRIC_COMMIT: ${{ inputs.release_qualification && 'ed9286297e92b8c049f70eb15a3b5556ed107ff0' || 'e1b66f2766863d97e3acb205cd11584c50f92acc' }}
+      VELLRIC_VERSION: ${{ inputs.release_qualification && '0.2.4' || '1.0.0' }}
+      VELLRIC_WHEEL_SHA: ${{ inputs.release_qualification && '0799e067048b5ca34e5e68b088f976e3e2cc08bf84d1c9458d423f9a51d8cfc0' || '6f2e5f3e85bfe46c27ef6614798bea66e5d28a97e203578819891075184e1095' }}
+      VELLRIC_WHEEL_BYTES: ${{ inputs.release_qualification && '468498' || '484213' }}
+      VELLRIC_SOURCE_SHA: ${{ inputs.release_qualification && 'd10f806079f04e4a984781036f3f36c99a962409d96188af342d3ab1cdaa6f63' || '9c47733c472e2a44f8b51d30db5feae678274c876e2ed1290ba8565884243e8f' }}
+      VELLRIC_SOURCE_BYTES: ${{ inputs.release_qualification && '2333950' || '2425789' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -177,7 +178,7 @@ jobs:
           uv export --locked --project "$RUNNER_TEMP/vellric-source" --extra ocr --no-dev --no-emit-project --format requirements-txt --output-file "$RUNNER_TEMP/vellric-requirements.txt"
           "$RUNNER_TEMP/vellric-runtime/bin/python" scripts/split_conric_requirements.py "$RUNNER_TEMP/vellric-requirements.txt" "$RUNNER_TEMP/vellric-registry-requirements.txt"
           uv pip install --python "$RUNNER_TEMP/vellric-runtime/bin/python" --require-hashes --requirements "$RUNNER_TEMP/vellric-registry-requirements.txt"
-          uv pip install --python "$RUNNER_TEMP/vellric-runtime/bin/python" --no-deps --build-constraints "$RUNNER_TEMP/vellric-source/build-constraints.txt" 'conric @ git+https://github.com/wolfmcnally/conric.git@ed9286297e92b8c049f70eb15a3b5556ed107ff0'
+          uv pip install --python "$RUNNER_TEMP/vellric-runtime/bin/python" --no-deps --build-constraints "$RUNNER_TEMP/vellric-source/build-constraints.txt" "conric @ git+https://github.com/wolfmcnally/conric.git@${VELLRIC_CONRIC_COMMIT}"
           uv pip install --python "$RUNNER_TEMP/vellric-runtime/bin/python" --no-deps "$RUNNER_TEMP/vellric-${VELLRIC_VERSION}-py3-none-any.whl"
           ln -s "$RUNNER_TEMP/ocr/bin/tesseract" "$RUNNER_TEMP/vellric-runtime/bin/tesseract"
           echo "DRAWBRIDGE_VELLRIC=$RUNNER_TEMP/vellric-runtime/bin/vellric" >> "$GITHUB_ENV"

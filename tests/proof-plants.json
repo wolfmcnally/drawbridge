@@ -260,6 +260,116 @@
       "with": "        pass\n"
     }
   },
+  "pytest:tests/test_installation.py::test_missing_duplicate_mutated_or_other_direct_requirements_fail_closed[attached-hash]": {
+    "command": "./bin/test -n 0 'tests/test_installation.py::test_missing_duplicate_mutated_or_other_direct_requirements_fail_closed[attached-hash]' -q",
+    "defect": "Permit a direct dependency with an attached hash in the export splitter.",
+    "expect": "DID NOT RAISE",
+    "plant": {
+      "path": "scripts/split_conric_requirements.py",
+      "replace": "if body == CONRIC:",
+      "with": "if body.startswith(CONRIC):\n            selected.append(index)\n            continue\n        if False:"
+    }
+  },
+  "pytest:tests/test_installation.py::test_missing_duplicate_mutated_or_other_direct_requirements_fail_closed[direct-url]": {
+    "command": "./bin/test -n 0 'tests/test_installation.py::test_missing_duplicate_mutated_or_other_direct_requirements_fail_closed[direct-url]' -q",
+    "defect": "Permit an extra HTTPS dependency in the export splitter.",
+    "expect": "DID NOT RAISE",
+    "plant": {
+      "path": "scripts/split_conric_requirements.py",
+      "replace": "elif _CONRIC_NAME.search(stripped) or _DIRECT.search(body):",
+      "with": "elif not stripped.startswith(b\"other @ https:\") and _DIRECT.search(body):"
+    }
+  },
+  "pytest:tests/test_installation.py::test_missing_duplicate_mutated_or_other_direct_requirements_fail_closed[duplicate]": {
+    "command": "./bin/test -n 0 'tests/test_installation.py::test_missing_duplicate_mutated_or_other_direct_requirements_fail_closed[duplicate]' -q",
+    "defect": "Permit two identical approved entries in the export splitter.",
+    "expect": "DID NOT RAISE",
+    "plant": {
+      "path": "scripts/split_conric_requirements.py",
+      "replace": "if len(selected) != 1:",
+      "with": "if len(selected) == 0:"
+    }
+  },
+  "pytest:tests/test_installation.py::test_missing_duplicate_mutated_or_other_direct_requirements_fail_closed[editable]": {
+    "command": "./bin/test -n 0 'tests/test_installation.py::test_missing_duplicate_mutated_or_other_direct_requirements_fail_closed[editable]' -q",
+    "defect": "Permit an editable path in the export splitter.",
+    "expect": "DID NOT RAISE",
+    "plant": {
+      "path": "scripts/split_conric_requirements.py",
+      "replace": "elif _CONRIC_NAME.search(stripped) or _DIRECT.search(body):",
+      "with": "elif not stripped.startswith(b\"-e \") and _DIRECT.search(body):"
+    }
+  },
+  "pytest:tests/test_installation.py::test_missing_duplicate_mutated_or_other_direct_requirements_fail_closed[extra-vcs]": {
+    "command": "./bin/test -n 0 'tests/test_installation.py::test_missing_duplicate_mutated_or_other_direct_requirements_fail_closed[extra-vcs]' -q",
+    "defect": "Permit a second VCS dependency in the export splitter.",
+    "expect": "DID NOT RAISE",
+    "plant": {
+      "path": "scripts/split_conric_requirements.py",
+      "replace": "elif _CONRIC_NAME.search(stripped) or _DIRECT.search(body):",
+      "with": "elif not stripped.startswith(b\"git+\") and _DIRECT.search(body):"
+    }
+  },
+  "pytest:tests/test_installation.py::test_missing_duplicate_mutated_or_other_direct_requirements_fail_closed[file-url]": {
+    "command": "./bin/test -n 0 'tests/test_installation.py::test_missing_duplicate_mutated_or_other_direct_requirements_fail_closed[file-url]' -q",
+    "defect": "Permit a file URL in the export splitter.",
+    "expect": "DID NOT RAISE",
+    "plant": {
+      "path": "scripts/split_conric_requirements.py",
+      "replace": "elif _CONRIC_NAME.search(stripped) or _DIRECT.search(body):",
+      "with": "elif b\"file:///\" not in stripped and _DIRECT.search(body):"
+    }
+  },
+  "pytest:tests/test_installation.py::test_missing_duplicate_mutated_or_other_direct_requirements_fail_closed[ftp-url]": {
+    "command": "./bin/test -n 0 'tests/test_installation.py::test_missing_duplicate_mutated_or_other_direct_requirements_fail_closed[ftp-url]' -q",
+    "defect": "Permit an FTP URL in the export splitter.",
+    "expect": "DID NOT RAISE",
+    "plant": {
+      "path": "scripts/split_conric_requirements.py",
+      "replace": "elif _CONRIC_NAME.search(stripped) or _DIRECT.search(body):",
+      "with": "elif not stripped.startswith(b\"ftp://\") and _DIRECT.search(body):"
+    }
+  },
+  "pytest:tests/test_installation.py::test_missing_duplicate_mutated_or_other_direct_requirements_fail_closed[hash-continuation]": {
+    "command": "./bin/test -n 0 'tests/test_installation.py::test_missing_duplicate_mutated_or_other_direct_requirements_fail_closed[hash-continuation]' -q",
+    "defect": "Permit a registry hash continuation following the approved Git line in the export splitter.",
+    "expect": "DID NOT RAISE",
+    "plant": {
+      "path": "scripts/split_conric_requirements.py",
+      "replace": "if index + 1 < len(lines) and lines[index + 1].lstrip().startswith(b\"--hash\"):",
+      "with": "if False:"
+    }
+  },
+  "pytest:tests/test_installation.py::test_missing_duplicate_mutated_or_other_direct_requirements_fail_closed[missing]": {
+    "command": "./bin/test -n 0 'tests/test_installation.py::test_missing_duplicate_mutated_or_other_direct_requirements_fail_closed[missing]' -q",
+    "defect": "Permit a missing approved source in the export splitter.",
+    "expect": "DID NOT RAISE",
+    "plant": {
+      "path": "scripts/split_conric_requirements.py",
+      "replace": "if len(selected) != 1:",
+      "with": "if not selected:\n        return content\n    if len(selected) != 1:"
+    }
+  },
+  "pytest:tests/test_installation.py::test_missing_duplicate_mutated_or_other_direct_requirements_fail_closed[registry-conric]": {
+    "command": "./bin/test -n 0 'tests/test_installation.py::test_missing_duplicate_mutated_or_other_direct_requirements_fail_closed[registry-conric]' -q",
+    "defect": "Permit an additional registry requirement for the same package in the export splitter.",
+    "expect": "DID NOT RAISE",
+    "plant": {
+      "path": "scripts/split_conric_requirements.py",
+      "replace": "elif _CONRIC_NAME.search(stripped) or _DIRECT.search(body):",
+      "with": "elif _DIRECT.search(body):"
+    }
+  },
+  "pytest:tests/test_installation.py::test_missing_duplicate_mutated_or_other_direct_requirements_fail_closed[wrong-revision]": {
+    "command": "./bin/test -n 0 'tests/test_installation.py::test_missing_duplicate_mutated_or_other_direct_requirements_fail_closed[wrong-revision]' -q",
+    "defect": "Permit an unapproved Git revision in the export splitter.",
+    "expect": "DID NOT RAISE",
+    "plant": {
+      "path": "scripts/split_conric_requirements.py",
+      "replace": "if body == CONRIC:",
+      "with": "if body.startswith(CONRIC[:-8]):"
+    }
+  },
   "pytest:tests/test_kickoff_config.py::test_preflight_groups_only_identical_readiness_commands": {
     "defect": "Group roles that differ only in effort under one readiness probe",
     "expect": "READINESS PROBE GROUPING LOST",

@@ -1,6 +1,6 @@
 # Physical PDF page citations
 
-As of 2026-10-29, this working-tree integration targets independently installed public Vellric 0.2.4, bundle `vellric.document/1.1`, with unchanged PDF behavior identity. It does not add Word pagination, presentation ingestion, image citations or a viewer. Older Vellric bundle envelopes are refused: install the qualified executable and rerun a complete job from the retained original PDF. Existing Drawbridge mirrors without citation metadata remain readable; they do not acquire validated citations retroactively.
+Drawbridge 1.0.0 targets independently installed public Vellric 1.0.0 with the same `vellric.document/1.1` bundle and PDF behavior identity. Physical page citations apply to PDF inputs. Older Vellric bundle envelopes are refused: install the qualified executable and rerun a complete job from the retained original PDF. Existing Drawbridge mirrors without citation metadata remain readable; they do not acquire validated citations retroactively.
 
 ## Identity and mapping
 
@@ -24,8 +24,8 @@ Consumers needing reliable navigation should validate the mapping, slice page bo
 
 ## Selected released artifacts
 
-- Public Vellric v0.2.4 source/tag: `8b410165a52b246e72dc2ac326ce9e289c80aa43`.
-- Wheel `vellric-0.2.4-py3-none-any.whl`, 468498 bytes, SHA-256 `0799e067048b5ca34e5e68b088f976e3e2cc08bf84d1c9458d423f9a51d8cfc0`.
-- Source archive `vellric-0.2.4.tar.gz`, 2333950 bytes, SHA-256 `d10f806079f04e4a984781036f3f36c99a962409d96188af342d3ab1cdaa6f63`.
+- Public Vellric v1.0.0 source/tag at `d0f4655c42bcef575170d5e0bb4717335047a574`.
+- Wheel `vellric-1.0.0-py3-none-any.whl`, 484213 bytes, SHA-256 `6f2e5f3e85bfe46c27ef6614798bea66e5d28a97e203578819891075184e1095`.
+- Source archive `vellric-1.0.0.tar.gz`, 2425789 bytes, SHA-256 `9c47733c472e2a44f8b51d30db5feae678274c876e2ed1290ba8565884243e8f`.
 
-Select the trusted independently installed executable through `DRAWBRIDGE_VELLRIC`. Registry requirements come from the matching released source lock with hashes; the unchanged exact public Conric source remains separately pinned. Doctor/schema/behavior checks and complete-job validation still apply. This integration grants no provider access or credential forwarding; cloud-vision acceptance remains outside its qualification. Public Drawbridge release/push is not authorized by this integration alone.
+Select the trusted independently installed executable through `DRAWBRIDGE_VELLRIC`. Registry requirements come from the matching released source lock with hashes; the public Conric 1.0.0 source is separately pinned. Doctor/schema/behavior checks and complete-job validation still apply. This integration grants no provider access or credential forwarding; cloud-vision acceptance remains outside its qualification. Public Drawbridge release/push is not authorized by this integration alone.

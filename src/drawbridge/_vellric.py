@@ -441,7 +441,7 @@ def validate_bundle(
             or manifest.get("job") != job
             or manifest.get("behavior") != BEHAVIOR
         ):
-            raise ValueError("unsupported complete manifest; rerun from the retained original with Vellric 0.2.4")
+            raise ValueError("unsupported complete manifest; rerun from the retained original with Vellric 1.0.0")
         if (
             manifest.get("tool", {}).get("name") != "vellric"
             or manifest.get("engines", {}).get("pymupdf") != "1.28.2"
@@ -619,7 +619,7 @@ def validate_bundle(
         OSError,
         UnicodeError,
     ) as exc:
-        raise ConversionOperationalError("Vellric artifacts failed independent validation; rerun a complete job from the retained original with qualified Vellric 0.2.4") from exc
+        raise ConversionOperationalError("Vellric artifacts failed independent validation; rerun a complete job from the retained original with qualified Vellric 1.0.0") from exc
 
 
 _DOCTOR_CACHE: dict[tuple, bool] = {}
@@ -657,7 +657,7 @@ def _check_doctor(exe: str, work: Path, require_configuration: bool = False) -> 
         or not isinstance(doctor.get("tool"), dict)
         or doctor["tool"].get("name") != "vellric"
     ):
-        raise ConverterUnavailable("Vellric CLI schema/behavior is unsupported; install qualified Vellric 0.2.4 and rerun from the retained original")
+        raise ConverterUnavailable("Vellric CLI schema/behavior is unsupported; install qualified Vellric 1.0.0 and rerun from the retained original")
     if len(_DOCTOR_CACHE) >= 32:
         _DOCTOR_CACHE.pop(next(iter(_DOCTOR_CACHE)))
     supported = _configuration_supported(doctor)

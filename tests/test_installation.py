@@ -25,7 +25,7 @@ def test_registry_bytes_and_hash_continuations_are_preserved_exactly():
 @pytest.mark.parametrize("content", [
     REGISTRY,
     splitter.CONRIC + b"\n" + splitter.CONRIC + b"\n" + REGISTRY,
-    splitter.CONRIC.replace(b"ed928629", b"deadbeef") + b"\n" + REGISTRY,
+    splitter.CONRIC[:-8] + b"deadbeef" + b"\n" + REGISTRY,
     splitter.CONRIC + b" \\\n    --hash=sha256:123\n" + REGISTRY,
     splitter.CONRIC + b"\n    --hash=sha256:123\n" + REGISTRY,
     splitter.CONRIC + b"\nother @ https://example.invalid/pkg.whl\n" + REGISTRY,
@@ -34,6 +34,9 @@ def test_registry_bytes_and_hash_continuations_are_preserved_exactly():
     splitter.CONRIC + b"\nother @ file:///unapproved-source\n" + REGISTRY,
     splitter.CONRIC + b"\nconric==0.1.0\n" + REGISTRY,
     splitter.CONRIC + b"\nftp://example.invalid/pkg.whl\n" + REGISTRY,
+], ids=[
+    "missing", "duplicate", "wrong-revision", "attached-hash", "hash-continuation",
+    "direct-url", "extra-vcs", "editable", "file-url", "registry-conric", "ftp-url",
 ])
 def test_missing_duplicate_mutated_or_other_direct_requirements_fail_closed(content):
     with pytest.raises(ValueError):

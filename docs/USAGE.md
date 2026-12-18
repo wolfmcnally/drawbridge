@@ -2,7 +2,7 @@
 
 `drawbridge --help` and subcommand help define the public options. The main commands are convert, inspect, verify, profile, speakers and doctor. Conversion emits a provenance header plus unit-anchored fidelity text; source bytes are never rewritten. A separately requested structure stage derives another mirror and preserves the strict word gate.
 
-PDF mirrors targeting Vellric 0.2.4 carry validated original-digest/physical-page anchors and a separate page map. Use `page_sections(body, header=header)` for metadata-aware slices, including text with fake Markdown markers. See [physical page citations and safe downstream rendering](PAGE-CITATIONS.md). Combined Markdown is untrusted presentation; preserving anchor bytes does not qualify an HTML viewer or sanitizer.
+PDF mirrors targeting Vellric 1.0.0 carry validated original-digest/physical-page anchors and a separate page map. Use `page_sections(body, header=header)` for metadata-aware slices, including text with fake Markdown markers. See [physical page citations and safe downstream rendering](PAGE-CITATIONS.md). Combined Markdown is untrusted presentation; preserving anchor bytes does not qualify an HTML viewer or sanitizer.
 
 ```bash
 .venv/bin/drawbridge convert example.txt --no-profile --stdout
@@ -87,4 +87,4 @@ The adapter caches CLI compatibility diagnosis for the process lifetime, keyed b
 
 ## PowerPoint release interface
 
-Drawbridge 0.4.0 accepts ordinary transitional PowerPoint packages, with one section per canonical source slide. Use `drawbridge convert slides.pptx --notes include -o slides.md` or explicit `--notes exclude`, then `drawbridge verify slides.md --source slides.pptx`. Notes stay attached to the applicable slide; animation builds do not create extra slide sections. Existing page mirrors and `--pdf` verification spelling remain supported. See [the slide contract and limitations](POWERPOINT.md), including text-only extraction, notes inventory privacy and operating-system controls.
+Drawbridge 1.0.0 accepts ordinary transitional PowerPoint packages, with one section per canonical source slide. Use `drawbridge convert slides.pptx --notes include -o slides.md` or explicit `--notes exclude`, then `drawbridge verify slides.md --source slides.pptx`. Notes stay attached to the applicable slide; animation builds do not create extra slide sections. Existing page mirrors and `--pdf` verification spelling remain supported. See [the slide contract and limitations](POWERPOINT.md), including text-only extraction, notes inventory privacy and operating-system controls.

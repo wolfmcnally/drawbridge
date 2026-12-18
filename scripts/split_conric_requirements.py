@@ -6,7 +6,7 @@ import argparse
 import re
 from pathlib import Path
 
-CONRIC = b"conric @ git+https://github.com/wolfmcnally/conric.git@ed9286297e92b8c049f70eb15a3b5556ed107ff0"
+CONRIC = b"conric @ git+https://github.com/wolfmcnally/conric.git@e1b66f2766863d97e3acb205cd11584c50f92acc"
 _DIRECT = re.compile(rb"@|(?:git|hg|svn|bzr)\+|[a-z][a-z0-9+.-]*://|(?:file|ssh):|(?:^|\s)-e(?:\s|$)|--editable", re.I)
 _CONRIC_NAME = re.compile(rb"^conric(?=$|[\s\[<>=!~;@])", re.I)
 
