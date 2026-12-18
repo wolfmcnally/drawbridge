@@ -51,13 +51,19 @@ def synthetic_inputs(work: Path, font_file: Path) -> list[Path]:
 
 
 def probe_numpy_worker(work: Path, source: Path) -> str:
-    from drawbridge.presentation_worker import _worker_environment
+    from drawbridge import presentation_worker
 
+    # Production runs the installed worker file directly. Importing the package
+    # here would let the spreadsheet reader load NumPy before the worker starts.
     code = """
+import importlib.util
 import json
 import sys
 
-from drawbridge import presentation_worker
+worker = sys.argv.pop(1)
+spec = importlib.util.spec_from_file_location("presentation_worker", worker)
+presentation_worker = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(presentation_worker)
 
 assert "numpy" not in sys.modules
 native_filter = presentation_worker._linux_network_filter
@@ -75,8 +81,8 @@ if result or len(versions) != 1:
 print(json.dumps({"numpy": versions[0]}))
 """
     output = run(
-        [sys.executable, "-I", "-B", "-c", code, source, "include"],
-        cwd=work, env=_worker_environment(work),
+        [sys.executable, "-I", "-B", "-c", code, presentation_worker.__file__, source, "include"],
+        cwd=work, env=presentation_worker._worker_environment(work),
     )
     ready, result, version = map(json.loads, output.splitlines())
     assert ready == {"status": "ready"} and result["status"] == "ok"
