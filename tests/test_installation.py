@@ -50,6 +50,15 @@ def test_cli_only_writes_validated_output_and_preserves_input(tmp_path):
     result = subprocess.run([sys.executable, str(SCRIPT), str(source), str(output)], capture_output=True)
     assert result.returncode == 0 and output.read_bytes() == REGISTRY
     assert source.read_bytes() == content
+    engine = [sys.executable, str(SCRIPT), "--vellric", str(source), str(output)]
+    output.write_bytes(b"retain across wrong pin")
+    assert subprocess.run(engine, capture_output=True).returncode == 2
+    assert output.read_bytes() == b"retain across wrong pin"
+    source.write_bytes(splitter.VELLRIC_CONRIC + b"\n" + REGISTRY)
+    assert subprocess.run(engine, capture_output=True).returncode == 0
+    assert output.read_bytes() == REGISTRY
+    with pytest.raises(ValueError):
+        splitter.registry_requirements(source.read_bytes())
     output.write_bytes(b"retained on validation failure")
     source.write_bytes(REGISTRY)
     result = subprocess.run([sys.executable, str(SCRIPT), str(source), str(output)], capture_output=True)

@@ -266,8 +266,8 @@
     "expect": "DID NOT RAISE",
     "plant": {
       "path": "scripts/split_conric_requirements.py",
-      "replace": "if body == CONRIC:",
-      "with": "if body.startswith(CONRIC):\n            selected.append(index)\n            continue\n        if False:"
+      "replace": "if body == expected:",
+      "with": "if body.startswith(expected):\n            selected.append(index)\n            continue\n        if False:"
     }
   },
   "pytest:tests/test_installation.py::test_missing_duplicate_mutated_or_other_direct_requirements_fail_closed[direct-url]": {
@@ -366,8 +366,8 @@
     "expect": "DID NOT RAISE",
     "plant": {
       "path": "scripts/split_conric_requirements.py",
-      "replace": "if body == CONRIC:",
-      "with": "if body.startswith(CONRIC[:-8]):"
+      "replace": "if body == expected:",
+      "with": "if body.startswith(expected[:-8]):"
     }
   },
   "pytest:tests/test_kickoff_config.py::test_preflight_groups_only_identical_readiness_commands": {

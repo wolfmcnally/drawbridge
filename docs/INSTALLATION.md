@@ -1,10 +1,10 @@
-# Install Drawbridge 1.0.0
+# Install Drawbridge 1.0.1
 
 Python 3.12+ and uv are required for the examples. From the directory containing the downloaded wheel:
 
 ```bash
 uv venv --python 3.12 .venv
-uv pip install --python .venv/bin/python ./drawbridge-1.0.0-py3-none-any.whl
+uv pip install --python .venv/bin/python ./drawbridge-1.0.1-py3-none-any.whl
 .venv/bin/drawbridge --version
 printf 'Plain local evidence.\n' > example.txt
 .venv/bin/drawbridge convert example.txt --no-profile --stdout
@@ -22,7 +22,7 @@ Use the real absolute executable path, not the illustrative placeholder. No sibl
 
 Explicit composed configuration requires the Conric-aware Vellric CLI. [Vellric 1.0.0](https://github.com/wolfmcnally/vellric/releases/tag/v1.0.0) is a public regular release at commit `d0f4655c42bcef575170d5e0bb4717335047a574`. Install its trusted release wheel into its own environment using the matching source archive's lock and installation instructions, then select it with `DRAWBRIDGE_VELLRIC`. Drawbridge's CI verifies the exact release artifact hashes before installing registry dependencies with hashes and the exact public Conric source separately. Doctor schema/behavior admission and complete job validation still apply. Drawbridge's offline broker tests exercise the subprocess contract; live provider and desktop acceptance require separate testing. Configuration forwarding preserves the credential scrub and does not enable authenticated provider execution. See [explicit configuration usage](USAGE.md#explicit-composed-configuration).
 
-Drawbridge's runtime dependency pins public MIT Conric 1.0.0 to the flat repository root at `https://github.com/wolfmcnally/conric`, release tag `v1.0.0` (resolved in the lock to `e1b66f2766863d97e3acb205cd11584c50f92acc`). Wheel dependency installation requires Git and network access to that source; it does not require a sibling source checkout. Vellric and its PDF engine remain outside the Drawbridge runtime environment.
+Drawbridge's runtime dependency pins public MIT Conric 1.0.1 to the flat repository root at `https://github.com/wolfmcnally/conric`, release tag `v1.0.1` (resolved in the lock to `6ab4c203b58d7d6c5d12095c2a7fbbb8ec41efff`). Wheel dependency installation requires Git and network access to that source; it does not require a sibling source checkout. Vellric and its PDF engine remain outside the Drawbridge runtime environment.
 
 For locked source development, use `uv sync --locked`. For a core wheel installation with registry hashes enforced, export the lock, separate the single approved Conric Git reference using the matching source's helper, and install that immutable source separately. A full `--require-hashes` requirements file cannot include a Git dependency. From matching source, after creating `.venv`:
 
@@ -30,11 +30,11 @@ For locked source development, use `uv sync --locked`. For a core wheel installa
 uv export --locked --no-dev --no-emit-project --format requirements-txt --output-file requirements.txt
 python3 scripts/split_conric_requirements.py requirements.txt registry-requirements.txt
 uv pip install --python .venv/bin/python --require-hashes --requirements registry-requirements.txt
-uv pip install --python .venv/bin/python --no-deps --build-constraints build-constraints.txt 'conric @ git+https://github.com/wolfmcnally/conric.git@v1.0.0'
-uv pip install --python .venv/bin/python --no-deps ./dist/drawbridge-1.0.0-py3-none-any.whl
+uv pip install --python .venv/bin/python --no-deps --build-constraints build-constraints.txt 'conric @ git+https://github.com/wolfmcnally/conric.git@v1.0.1'
+uv pip install --python .venv/bin/python --no-deps ./dist/drawbridge-1.0.1-py3-none-any.whl
 ```
 
-The helper refuses a changed or missing Conric source and any additional direct URL/VCS requirement. Source builds use build-constraints.txt; matching source includes product tests and design docs, the helper and notices. The audio extra has its separate pinned source procedure below.
+The helper requires exactly the locked Conric source and refuses any additional direct URL or VCS requirement. The `--vellric` option selects the separate Conric 1.0.0 pin for the Vellric 1.0.0 environment only. Source builds use build-constraints.txt; matching source includes product tests and design docs, the helper and notices. The audio extra has its separate pinned source procedure below.
 
 The optional audio extra installs the **Quillric** distribution. Its compatibility Python namespace/CLI and retained artifact directories remain `transcribe`; do not install a separate old distribution named transcribe. Provider stages need an explicit profile and keys and can incur charges. Start with dry-run; those paid examples are not part of local PDF release qualification.
 
@@ -45,7 +45,7 @@ Optional Quillric is installed from its published `v0.1.0` GitHub release tag, r
 ```bash
 uv venv --python 3.12 .venv-audio
 uv pip install --python .venv-audio/bin/python 'quillric @ git+https://github.com/wolfmcnally/quillric.git@v0.1.0'
-uv pip install --python .venv-audio/bin/python './drawbridge-1.0.0-py3-none-any.whl[audio]'
+uv pip install --python .venv-audio/bin/python './drawbridge-1.0.1-py3-none-any.whl[audio]'
 .venv-audio/bin/drawbridge --version
 ```
 

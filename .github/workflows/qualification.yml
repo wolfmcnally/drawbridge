@@ -176,7 +176,10 @@ jobs:
           set -euo pipefail
           uv venv --python 3.12.12 "$RUNNER_TEMP/vellric-runtime"
           uv export --locked --project "$RUNNER_TEMP/vellric-source" --extra ocr --no-dev --no-emit-project --format requirements-txt --output-file "$RUNNER_TEMP/vellric-requirements.txt"
-          "$RUNNER_TEMP/vellric-runtime/bin/python" scripts/split_conric_requirements.py "$RUNNER_TEMP/vellric-requirements.txt" "$RUNNER_TEMP/vellric-registry-requirements.txt"
+          # The historical replay checks out its own single-pin helper.
+          split_args=()
+          if [[ "$VELLRIC_VERSION" == 1.0.0 ]]; then split_args+=(--vellric); fi
+          "$RUNNER_TEMP/vellric-runtime/bin/python" scripts/split_conric_requirements.py "${split_args[@]}" "$RUNNER_TEMP/vellric-requirements.txt" "$RUNNER_TEMP/vellric-registry-requirements.txt"
           uv pip install --python "$RUNNER_TEMP/vellric-runtime/bin/python" --require-hashes --requirements "$RUNNER_TEMP/vellric-registry-requirements.txt"
           uv pip install --python "$RUNNER_TEMP/vellric-runtime/bin/python" --no-deps --build-constraints "$RUNNER_TEMP/vellric-source/build-constraints.txt" "conric @ git+https://github.com/wolfmcnally/conric.git@${VELLRIC_CONRIC_COMMIT}"
           uv pip install --python "$RUNNER_TEMP/vellric-runtime/bin/python" --no-deps "$RUNNER_TEMP/vellric-${VELLRIC_VERSION}-py3-none-any.whl"

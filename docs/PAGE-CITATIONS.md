@@ -1,6 +1,6 @@
 # Physical PDF page citations
 
-Drawbridge 1.0.0 targets independently installed public Vellric 1.0.0 with the same `vellric.document/1.1` bundle and PDF behavior identity. Physical page citations apply to PDF inputs. Older Vellric bundle envelopes are refused: install the qualified executable and rerun a complete job from the retained original PDF. Existing Drawbridge mirrors without citation metadata remain readable; they do not acquire validated citations retroactively.
+Drawbridge 1.0.1 targets independently installed public Vellric 1.0.0 with the same `vellric.document/1.1` bundle and PDF behavior identity. Physical page citations apply to PDF inputs. Older Vellric bundle envelopes are refused: install the qualified executable and rerun a complete job from the retained original PDF. Existing Drawbridge mirrors without citation metadata remain readable; they do not acquire validated citations retroactively.
 
 ## Identity and mapping
 

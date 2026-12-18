@@ -1,6 +1,6 @@
 # Drawbridge
 
-Any file in, one Markdown mirror out. A mirror is a plain-text twin of a document: a YAML provenance header that names the exact bytes it was made from, then the document's text in sections that match the original's own units (pages, sheets, a message). Local fidelity conversion preserves the input and ends in an inspectable mirror, typed failure or truthful deferred stub. Optional audio/model stages require explicit profiles or composed configuration and report their egress. The release candidate is **1.0.0**, under **MIT**.
+Any file in, one Markdown mirror out. A mirror is a plain-text twin of a document: a YAML provenance header that names the exact bytes it was made from, then the document's text in sections that match the original's own units (pages, sheets, a message). Local fidelity conversion preserves the input and ends in an inspectable mirror, typed failure or truthful deferred stub. Optional audio/model stages require explicit profiles or composed configuration and report their egress. The release candidate is **1.0.1**, under **MIT**.
 
 | Input | How | Sections |
 |---|---|---|
@@ -31,7 +31,7 @@ With Python 3.12+, uv, Git and network access to the pinned public Conric source
 
 ```bash
 uv venv --python 3.12 .venv
-uv pip install --python .venv/bin/python ./drawbridge-1.0.0-py3-none-any.whl
+uv pip install --python .venv/bin/python ./drawbridge-1.0.1-py3-none-any.whl
 .venv/bin/drawbridge --version
 printf 'Plain local evidence.\n' > example.txt
 .venv/bin/drawbridge convert example.txt --no-profile --stdout
@@ -136,7 +136,7 @@ Optional Quillric is installed from its published `v0.1.0` GitHub release tag, r
 ```bash
 uv venv --python 3.12 .venv-audio
 uv pip install --python .venv-audio/bin/python 'quillric @ git+https://github.com/wolfmcnally/quillric.git@v0.1.0'
-uv pip install --python .venv-audio/bin/python './drawbridge-1.0.0-py3-none-any.whl[audio]'
+uv pip install --python .venv-audio/bin/python './drawbridge-1.0.1-py3-none-any.whl[audio]'
 .venv-audio/bin/drawbridge --version
 ```
 
@@ -233,7 +233,7 @@ Vellric supervises its worker and recognizers, but this process boundary is not 
 
 ### Prepared local release build
 
-Drawbridge 1.0.0 supports explicitly authorized transcription of selected PDF pages through a caller-supplied broker. Accepted text keeps its physical page citation. It retains the ordinary native PowerPoint ingestion and physical PDF page-citation maps introduced in 0.3.0. Build with `SOURCE_DATE_EPOCH=1609459200 uv build . --python 3.12 --build-constraints build-constraints.txt`. Its source includes uv.lock, exact build constraints and NOTICE, including separate public fixture grants. CI selects the public Vellric 1.0.0 wheel and matching source archive by exact hashes. See [physical PDF page citations](docs/PAGE-CITATIONS.md) for the new schema, mapping and rendering limits. Publication and artifact identity are verified separately at the established GitHub Releases destination. Live consumer upgrades remain separately authorized.
+Drawbridge 1.0.1 supports explicitly authorized transcription of selected PDF pages through a caller-supplied broker. Accepted text keeps its physical page citation. It retains the ordinary native PowerPoint ingestion and physical PDF page-citation maps introduced in 0.3.0. Build with `SOURCE_DATE_EPOCH=1609459200 uv build . --python 3.12 --build-constraints build-constraints.txt`. Its source includes uv.lock, exact build constraints and NOTICE, including separate public fixture grants. CI selects the public Vellric 1.0.0 wheel and matching source archive by exact hashes. See [physical PDF page citations](docs/PAGE-CITATIONS.md) for the new schema, mapping and rendering limits. Publication and artifact identity are verified separately at the established GitHub Releases destination. Live consumer upgrades remain separately authorized.
 
 Optional audio installation uses the published Quillric `v0.1.0` release tag shown above. The core quickstart and PDF boundary do not require it. See [the installation guide](docs/INSTALLATION.md).
 

@@ -1,10 +1,10 @@
-# Drawbridge 1.0.0 release facts
+# Drawbridge 1.0.1 release facts
 
-Drawbridge 1.0.0 establishes the stable package baseline with the released Conric and Vellric versions. It preserves the mirror formats and lets a caller grant brokered transcription for specific physical PDF pages. The independently installed Vellric 1.0.0 receives only the selected job’s descriptor pair. Accepted text appears under the original page citation. A refusal keeps the independent reading. Ordinary jobs receive no model channel. See [usage](USAGE.md) for the API and configuration contract.
+Drawbridge 1.0.1 cleans up temporary script environments and traces in direct test sessions. The private test runner retains its per-worker caches for the duration of each run. The package keeps the stable 1.0.0 interfaces and uses Conric 1.0.1 for configuration. It preserves the mirror formats and lets a caller grant brokered transcription for specific physical PDF pages. The independently installed Vellric 1.0.0 receives only the selected job’s descriptor pair. Accepted text appears under the original page citation. A refusal keeps the independent reading. Ordinary jobs receive no model channel. See [usage](USAGE.md) for the API and configuration contract.
 
 ## Public artifacts
 
-The intended downloadable files are `drawbridge-1.0.0-py3-none-any.whl` and `drawbridge-1.0.0.tar.gz`. The source archive includes the lock, exact build constraints, source, public product tests/fixtures and notices. Dependency native binaries, private phase proof, operational logs, downloaded trial decks and their derivatives are excluded. Conric uses its published `v1.0.0` tag. Optional Quillric remains at `v0.1.0`. The lock records both exact revisions. Conric remains a public Git dependency, so the destination is GitHub Releases rather than a package index. Follow [installation](INSTALLATION.md).
+The intended downloadable files are `drawbridge-1.0.1-py3-none-any.whl` and `drawbridge-1.0.1.tar.gz`. The source archive includes the lock, exact build constraints, source, public product tests/fixtures and notices. Dependency native binaries, private phase proof, operational logs, downloaded trial decks and their derivatives are excluded. Conric uses its published `v1.0.1` tag. Optional Quillric remains at `v0.1.0`. The lock records both exact revisions. Conric remains a public Git dependency, so the destination is GitHub Releases rather than a package index. Follow [installation](INSTALLATION.md).
 
 ## Product boundaries
 
